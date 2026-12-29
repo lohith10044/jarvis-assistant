@@ -291,7 +291,7 @@ async function askJarvisAI(message) {
     statusText.textContent = "JARVIS ONLINE";
 
   } catch (error) {
-    speak("I'm unable to connect to my intelligence system right now.");
+    speak("Connection error: " + error.message);
     statusText.textContent = "CONNECTION ERROR";
   }
 }
