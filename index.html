@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S.</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #102b40, #030910 70%);
+  color: #b9efff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.app { width: 100%; padding: 25px; }
+h1 {
+  letter-spacing: 9px;
+  color: #5edcff;
+  text-shadow: 0 0 15px #00bfff;
+}
+.subtitle { letter-spacing: 4px; font-size: 11px; color: #7198aa; }
+.orb {
+  width: 190px;
+  height: 190px;
+  border: 2px solid #28cfff;
+  border-radius: 50%;
+  margin: 65px auto 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #00bfff, inset 0 0 25px #0088bb;
+  background: radial-gradient(circle, #164b68, #061522 70%);
+  transition: .3s;
+}
+.orb.active {
+  box-shadow: 0 0 55px #00d9ff, inset 0 0 45px #00bfff;
+  transform: scale(1.06);
+}
+.core {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #8ceaff;
+  box-shadow: 0 0 30px #00d9ff;
+}
+#status { color: #8ceaff; letter-spacing: 2px; min-height: 24px; }
+button {
+  background: transparent;
+  color: #69dcff;
+  border: 1px solid #26bfff;
+  padding: 15px 30px;
+  border-radius: 30px;
+  font-size: 15px;
+  margin-top: 25px;
+  box-shadow: 0 0 12px #087ca0;
+}
+button:active { background: #12435a; }
+.hint { color: #64899b; font-size: 12px; margin-top: 35px; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="subtitle">PERSONAL AI ASSISTANT</div>
+
+  <div class="orb" id="orb">
+    <div class="core"></div>
+  </div>
+
+  <div id="status">SYSTEM STANDBY</div>
+  <button id="mic">ACTIVATE MICROPHONE</button>
+
+  <div class="hint">
+    TAP TO SPEAK<br>
+    VOICE INTERFACE INITIALIZED
+  </div>
+</div>
+
+<script>
+const statusText = document.getElementById("status");
+const orb = document.getElementById("orb");
+const mic = document.getElementById("mic");
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+let listening = false;
+
+function speak(message) {
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+  speech.lang = "en-IN";
+  speech.rate = 1;
+  speech.pitch = 0.9;
+
+  speech.onstart = () => {
+    statusText.textContent = "JARVIS RESPONDING";
+    orb.classList.add("active");
+  };
+
+  speech.onend = () => {
+    statusText.textContent = "SYSTEM STANDBY";
+    orb.classList.remove("active");
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
+function startListening() {
+  if (!SpeechRecognition) {
+    speak("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  if (listening) {
+    recognition.stop();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    listening = true;
+    statusText.textContent = "LISTENING...";
+    mic.textContent = "STOP LISTENING";
+    orb.classList.add("active");
+  };
+
+  recognition.onresult = (event) => {
+    const command = event.results[0][0].transcript.toLowerCase();
+    handleCommand(command);
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "MICROPHONE ERROR";
+    speak("I could not hear you clearly. Please try again.");
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    mic.textContent = "ACTIVATE MICROPHONE";
+    orb.classList.remove("active");
+    if (statusText.textContent === "LISTENING...") {
+      statusText.textContent = "SYSTEM STANDBY";
+    }
+  };
+
+  recognition.start();
+}
+
+function handleCommand(command) {
+  statusText.textContent = "PROCESSING COMMAND";
+
+  if (command.includes("hello") || command.includes("good morning")) {
+    speak("Good day, sir. JARVIS systems are online. How may I assist you?");
+  }
+
+  else if (command.includes("time")) {
+    speak("The current time is " +
+      new Date().toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit"
+      }));
+  }
+
+  else if (command.includes("date")) {
+    speak("Today is " +
+      new Date().toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }));
+  }
+
+  else if (command.includes("open youtube")) {
+    speak("Opening YouTube.");
+    setTimeout(() => window.open("https://www.youtube.com", "_blank"), 900);
+  }
+
+  else if (command.includes("open google")) {
+    speak("Opening Google.");
+    setTimeout(() => window.open("https://www.google.com", "_blank"), 900);
+  }
+
+  else if (command.includes("tell me something interesting")) {
+    speak("Did you know? A day on Venus is longer than its year.");
+  }
+
+  else if (command.includes("remember")) {
+    const note = command.replace("remember", "").trim();
+    if (note) {
+      const notes = JSON.parse(localStorage.getItem("jarvisNotes") || "[]");
+      notes.push(note);
+      localStorage.setItem("jarvisNotes", JSON.stringify(notes));
+      speak("Understood. I have saved that note on this device.");
+    } else {
+      speak("Please tell me what you want me to remember.");
+    }
+  }
+
+  else if (command.includes("read my notes")) {
+    const notes = JSON.parse(localStorage.getItem("jarvisNotes") || "[]");
+    speak(notes.length ? "Your saved notes are: " + notes.join(". ") :
+      "You have no saved notes.");
+  }
+
+  else if (command.includes("clear my notes")) {
+    localStorage.removeItem("jarvisNotes");
+    speak("Your saved notes have been cleared.");
+  }
+
+  else {
+    speak("I am still learning that command. Please try another command.");
+  }
+}
+
+mic.addEventListener("click", startListening);
+</script>
+</body>
+  
+</html>
