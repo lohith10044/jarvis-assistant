@@ -96,6 +96,46 @@ function speak(message) {
   window.speechSynthesis.cancel();
 
   const speech = new SpeechSynthesisUtterance(message);
+
+  speech.lang = "en-US";
+  speech.rate = 0.88;
+  speech.pitch = 0.72;
+  speech.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const americanVoices = voices.filter(voice =>
+    voice.lang.toLowerCase().startsWith("en-us")
+  );
+
+  // Prefer a voice with a deeper, natural-sounding profile.
+  const preferredVoice = americanVoices.find(voice =>
+    /male|david|mark|guy|daniel/i.test(voice.name)
+  );
+
+  if (preferredVoice) {
+    speech.voice = preferredVoice;
+  } else if (americanVoices.length > 0) {
+    speech.voice = americanVoices[0];
+  }
+
+  speech.onstart = () => {
+    statusText.textContent = "JARVIS RESPONDING";
+    orb.classList.add("active");
+  };
+
+  speech.onend = () => {
+    statusText.textContent = "SYSTEM STANDBY";
+    orb.classList.remove("active");
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
+
+  
+
+  const speech = new SpeechSynthesisUtterance(message);
   speech.lang = "en-IN";
   speech.rate = 1;
   speech.pitch = 0.9;
