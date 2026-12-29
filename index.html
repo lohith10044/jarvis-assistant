@@ -249,10 +249,52 @@ if (
   }
 
   else {
-    speak("I am still learning that command. Please try another command.");
+  askJarvisAI(command);
   }
 }
+let conversationHistory = [];
 
+async function askJarvisAI(message) {
+  statusText.textContent = "THINKING";
+
+  conversationHistory.push({
+    role: "user",
+    content: message
+  });
+
+  try {
+    const response = await fetch(
+      "https://jarvis-brain.lohitheshwerreddy.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: conversationHistory.slice(-12)
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    conversationHistory.push({
+      role: "model",
+      content: data.reply
+    });
+
+    speak(data.reply);
+    statusText.textContent = "JARVIS ONLINE";
+
+  } catch (error) {
+    speak("I'm unable to connect to my intelligence system right now.");
+    statusText.textContent = "CONNECTION ERROR";
+  }
+}
 mic.addEventListener("click", startListening);
 </script>
 </body>
