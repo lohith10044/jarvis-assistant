@@ -161,9 +161,16 @@ function startListening() {
 function handleCommand(command) {
   statusText.textContent = "PROCESSING COMMAND";
 
-  if (command.includes("hello") || command.includes("good morning")) {
-    speak("Good day, sir. JARVIS systems are online. How may I assist you?");
-  }
+  
+if (
+  command.includes("hello") ||
+  command.includes("good morning") ||
+  command.includes("hey jarvis") ||
+  command.includes("hey jervis") ||
+  command.includes("jarvis")
+) {
+  speak("At your service, sir. All systems are operational. How may I assist you?");
+}
 
   else if (command.includes("time")) {
     speak("The current time is " +
